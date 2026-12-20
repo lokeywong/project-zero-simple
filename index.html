@@ -1554,10 +1554,17 @@
       return (dx * dx + dy * dy) < (cr * cr);
     },
 
-    isBlocked(x, y, r) {
+    isBlocked(x, y, r, ignoreBarrels) {
       if (x < r + 24 || x > WORLD_W - r - 24 || y < r + 24 || y > WORLD_H - r - 24) return true;
       for (const o of this.obstacles) {
         if (this.rectCircleHit(o.x, o.y, o.w, o.h, x, y, r)) return true;
+      }
+      if (!ignoreBarrels) {
+        for (const b of this.barrels) {
+          if (b.kind === 'red' || b.kind === 'chem') {
+            if (Math.hypot(x - b.x, y - b.y) < (r + b.r)) return true;
+          }
+        }
       }
       return false;
     },
@@ -1954,7 +1961,7 @@
         for (let d = 16; d <= w.range; d += step) {
           ex = p.x + Math.cos(ang) * d;
           ey = p.y + Math.sin(ang) * d;
-          if (this.isBlocked(ex, ey, 2)) break;
+          if (this.isBlocked(ex, ey, 2, true)) break;
           for (const b of this.barrels) {
             if (Math.hypot(b.x - ex, b.y - ey) <= b.r + 6) {
               this.damageBarrel(b, w.dmg);
@@ -2297,20 +2304,25 @@
       }
 
       for (const pud of this.puddles) {
-        if (pud.elecTime > 0) {
-          pud.elecTime = Math.max(0, pud.elecTime - dt);
-          const inPuddle = (x, y) => {
-            const dx = (x - pud.x) / pud.rx, dy = (y - pud.y) / pud.ry;
-            return (dx * dx + dy * dy) <= 1;
-          };
-          if (inPuddle(p.x, p.y)) p.slowTimer = 0.25;
-          const zSnap = this.zombies.slice();
-          for (const z of zSnap) {
-            if (inPuddle(z.x, z.y)) {
+        const inPuddle = (x, y) => {
+          const dx = (x - pud.x) / pud.rx, dy = (y - pud.y) / pud.ry;
+          return (dx * dx + dy * dy) <= 1;
+        };
+        if (inPuddle(p.x, p.y)) {
+          p.slowTimer = Math.max(p.slowTimer, 0.25);
+        }
+        const zSnap = this.zombies.slice();
+        for (const z of zSnap) {
+          if (inPuddle(z.x, z.y)) {
+            z.slowTime = Math.max(z.slowTime, 0.25);
+            if (pud.elecTime > 0) {
               z.stunTime = 0.35;
               if (Math.random() < dt * 5) this.damageZombie(z, 6, 0, 0);
             }
           }
+        }
+        if (pud.elecTime > 0) {
+          pud.elecTime = Math.max(0, pud.elecTime - dt);
         }
       }
 
@@ -2336,7 +2348,7 @@
         b.x += stepX; b.y += stepY;
         b.traveled += Math.hypot(stepX, stepY);
 
-        if (b.traveled >= b.range || this.isBlocked(b.x, b.y, b.r)) {
+        if (b.traveled >= b.range || this.isBlocked(b.x, b.y, b.r, true)) {
           if (b.kind === 'rocket') this.triggerExplosion(b.x, b.y, b.blastR, b.dmg, b.selfDmg);
           this.bullets.splice(i, 1);
           continue;
@@ -2988,7 +3000,7 @@
       for (let d = 18; d <= 920; d += 10) {
         ex = p.x + Math.cos(ang) * d;
         ey = p.y + Math.sin(ang) * d;
-        if (Game.isBlocked(ex, ey, 2)) break;
+        if (Game.isBlocked(ex, ey, 2, true)) break;
       }
       ctx.save();
       ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
@@ -3331,22 +3343,41 @@
     ui.fullscreenBtn.setAttribute('aria-label', isFs ? '退出全螢幕' : '全螢幕');
     ui.fullscreenBtn.setAttribute('title', isFs ? '退出全螢幕' : '切換全螢幕');
   }
+  let fsTouchHandled = false;
   async function toggleFullscreen() {
     try {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitEnterFullscreen;
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
       if (!getFullscreenElement()) {
-        const el = document.documentElement;
-        if (el.requestFullscreen) await el.requestFullscreen();
-        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-      } else {
-        if (document.exitFullscreen) await document.exitFullscreen();
-        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        if (req) {
+          await req.call(el);
+        } else {
+          window.scrollTo(0, 1);
+          Game.showBanner('iOS 請點「分享 → 加入主畫面」以全螢幕遊玩');
+        }
+      } else if (exit) {
+        await exit.call(document);
       }
     } catch (err) {
-      Game.showBanner('此裝置或瀏覽器不支援全螢幕切換');
+      window.scrollTo(0, 1);
+      Game.showBanner('請點「分享 → 加入主畫面」以全螢幕遊玩');
     }
   }
-  ui.fullscreenBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); toggleFullscreen(); });
-  ui.fullscreenBtn.addEventListener('click', (e) => { e.stopPropagation(); });
+  ui.fullscreenBtn.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+  });
+  ui.fullscreenBtn.addEventListener('touchend', (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    fsTouchHandled = true;
+    toggleFullscreen();
+    setTimeout(() => { fsTouchHandled = false; }, 350);
+  }, { passive: false });
+  ui.fullscreenBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!fsTouchHandled) toggleFullscreen();
+  });
   document.addEventListener('fullscreenchange', () => { syncFullscreenButton(); Game.resize(); });
   document.addEventListener('webkitfullscreenchange', () => { syncFullscreenButton(); Game.resize(); });
   syncFullscreenButton();
