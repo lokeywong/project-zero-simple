@@ -233,6 +233,31 @@
     justify-content: center;
   }
   #pauseBtn:active { transform: scale(0.95); }
+  .hud-ctrl-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  #fullscreenBtn {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    border: 2px solid #475569;
+    background: rgba(15, 23, 42, 0.88);
+    color: #f8fafc;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #fullscreenBtn:active { transform: scale(0.95); }
+  #fullscreenBtn.active {
+    border-color: #38bdf8;
+    color: #7dd3fc;
+    background: rgba(14, 116, 144, 0.45);
+  }
   #switchWeaponBtn {
     position: absolute;
     right: 22px;
@@ -673,6 +698,7 @@
     #hudTopRight { top: 64px; right: 8px; }
     #minimapCanvas { width: 88px; height: 62px; }
     #pauseBtn { width: 34px; height: 34px; font-size: 14px; }
+    #fullscreenBtn { width: 34px; height: 34px; font-size: 14px; }
     #switchWeaponBtn { right: 16px; bottom: 20px; width: 62px; height: 62px; }
   }
 </style>
@@ -701,7 +727,10 @@
       <canvas id="minimapCanvas" width="130" height="90"></canvas>
       <span class="minimap-hint">M 全圖</span>
     </div>
-    <button id="pauseBtn" type="button" aria-label="暫停">⏸</button>
+    <div class="hud-ctrl-col">
+      <button id="pauseBtn" type="button" aria-label="暫停">⏸</button>
+      <button id="fullscreenBtn" type="button" aria-label="全螢幕" title="切換全螢幕">⛶</button>
+    </div>
   </div>
 
   <button id="switchWeaponBtn" type="button" aria-label="切換武器">
@@ -1124,6 +1153,7 @@
     fistNotice: document.getElementById('fistNotice'),
     minimapWrap: document.getElementById('minimapWrap'),
     pauseBtn: document.getElementById('pauseBtn'),
+    fullscreenBtn: document.getElementById('fullscreenBtn'),
     switchWeaponBtn: document.getElementById('switchWeaponBtn'),
     swNextLabel: document.getElementById('swNextLabel'),
     bannerMsg: document.getElementById('bannerMsg'),
@@ -3290,6 +3320,37 @@
 
   ui.minimapWrap.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); Game.openFullMap(); });
   ui.pauseBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); Game.togglePause(); });
+
+  function getFullscreenElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+  function syncFullscreenButton() {
+    const isFs = Boolean(getFullscreenElement());
+    ui.fullscreenBtn.textContent = isFs ? '🗗' : '⛶';
+    ui.fullscreenBtn.classList.toggle('active', isFs);
+    ui.fullscreenBtn.setAttribute('aria-label', isFs ? '退出全螢幕' : '全螢幕');
+    ui.fullscreenBtn.setAttribute('title', isFs ? '退出全螢幕' : '切換全螢幕');
+  }
+  async function toggleFullscreen() {
+    try {
+      if (!getFullscreenElement()) {
+        const el = document.documentElement;
+        if (el.requestFullscreen) await el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    } catch (err) {
+      Game.showBanner('此裝置或瀏覽器不支援全螢幕切換');
+    }
+  }
+  ui.fullscreenBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); toggleFullscreen(); });
+  ui.fullscreenBtn.addEventListener('click', (e) => { e.stopPropagation(); });
+  document.addEventListener('fullscreenchange', () => { syncFullscreenButton(); Game.resize(); });
+  document.addEventListener('webkitfullscreenchange', () => { syncFullscreenButton(); Game.resize(); });
+  syncFullscreenButton();
+
   ui.switchWeaponBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); Game.cycleWeapon(1); });
 
   ui.mapZoomInBtn.addEventListener('click', () => FullMapView.stepZoom(0.4));
