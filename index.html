@@ -218,7 +218,7 @@
     border-radius: 3px;
     pointer-events: none;
   }
-  #pauseBtn {
+  #pauseBtn, #fullscreenBtn {
     width: 40px;
     height: 40px;
     border-radius: 8px;
@@ -232,31 +232,16 @@
     align-items: center;
     justify-content: center;
   }
-  #pauseBtn:active { transform: scale(0.95); }
-  .hud-ctrl-col {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  #fullscreenBtn {
-    width: 40px;
-    height: 40px;
-    border-radius: 8px;
-    border: 2px solid #475569;
-    background: rgba(15, 23, 42, 0.88);
-    color: #f8fafc;
-    font-size: 17px;
-    font-weight: bold;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  #fullscreenBtn:active { transform: scale(0.95); }
+  #pauseBtn:active, #fullscreenBtn:active { transform: scale(0.95); }
   #fullscreenBtn.active {
     border-color: #38bdf8;
     color: #7dd3fc;
     background: rgba(14, 116, 144, 0.45);
+  }
+  .hud-ctrl-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
   }
   #switchWeaponBtn {
     position: absolute;
@@ -291,14 +276,14 @@
     background: rgba(15, 23, 42, 0.9);
     border: 2px solid #facc15;
     color: #fef08a;
-    font-size: 18px;
+    font-size: 16px;
     font-weight: bold;
     padding: 8px 18px;
     border-radius: 8px;
     display: none;
     pointer-events: none;
     text-align: center;
-    white-space: nowrap;
+    max-width: 90vw;
   }
   .overlay-screen {
     position: fixed;
@@ -306,17 +291,24 @@
     background: rgba(8, 12, 20, 0.78);
     backdrop-filter: blur(3px);
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     padding: 12px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
     z-index: 40;
   }
+  .overlay-screen * { touch-action: pan-y; }
   .overlay-screen.hidden { display: none; }
   .panel {
     width: 100%;
     max-width: 500px;
-    max-height: 94vh;
+    max-height: 92vh;
+    max-height: 92dvh;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: auto;
     background: rgba(17, 24, 39, 0.96);
     border: 2px solid #475569;
     border-radius: 14px;
@@ -326,6 +318,10 @@
     flex-direction: column;
     gap: 11px;
   }
+  .panel::-webkit-scrollbar { width: 6px; }
+  .panel::-webkit-scrollbar-track { background: #0f172a; border-radius: 4px; }
+  .panel::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+  .panel::-webkit-scrollbar-thumb:hover { background: #facc15; }
   .game-title {
     font-size: 28px;
     font-weight: 900;
@@ -688,18 +684,100 @@
   }
   .legend-item { display: inline-flex; align-items: center; gap: 4px; }
   .lg-dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
-  @media (max-width: 680px) {
-    #weaponBarWrap { width: 96vw; top: 6px; }
-    #weaponBar { width: 100%; justify-content: space-between; gap: 3px; padding: 4px; }
-    .w-slot { width: calc((100% - 15px) / 6); height: 46px; }
+
+  @media (max-width: 680px) and (orientation: portrait) {
+    #weaponBarWrap {
+      width: 136vw;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.7);
+      transform-origin: top center;
+    }
+    #weaponBar {
+      width: 100%;
+      justify-content: space-between;
+      gap: 3px;
+      padding: 4px;
+    }
+    .w-slot {
+      width: calc((100% - 15px) / 6);
+      height: 46px;
+    }
     .w-icon { width: 28px; height: 18px; }
-    #hudTopLeft { top: 64px; left: 8px; }
-    .hp-wrap { width: 136px; height: 20px; }
-    #hudTopRight { top: 64px; right: 8px; }
-    #minimapCanvas { width: 88px; height: 62px; }
-    #pauseBtn { width: 34px; height: 34px; font-size: 14px; }
-    #fullscreenBtn { width: 34px; height: 34px; font-size: 14px; }
+    #hudTopLeft { top: 50px; left: 8px; gap: 3px; }
+    .hp-wrap { width: 132px; height: 19px; }
+    #statusText { font-size: 11px; padding: 2px 6px; }
+    #hudTopRight {
+      top: 50px;
+      right: 8px;
+      gap: 5px;
+      align-items: flex-start;
+    }
+    #minimapCanvas { width: 78px; height: 52px; }
+    .minimap-hint { font-size: 7px; bottom: 1px; right: 2px; padding: 0 2px; }
+    .hud-ctrl-col { gap: 3px; }
+    #pauseBtn, #fullscreenBtn { width: 24px; height: 24px; font-size: 11px; border-radius: 5px; }
     #switchWeaponBtn { right: 16px; bottom: 20px; width: 62px; height: 62px; }
+  }
+
+  @media (max-height: 520px) and (orientation: landscape) {
+    #hudTopLeft {
+      top: 8px;
+      left: max(38px, calc(env(safe-area-inset-left, 22px) + 18px));
+      gap: 3px;
+    }
+    .hp-wrap { width: 140px; height: 21px; }
+    #hpText { font-size: 11px; }
+    #statusText { font-size: 11px; padding: 2px 7px; }
+    #weaponBarWrap {
+      top: 8px;
+      left: 50%;
+      width: auto;
+      transform: translateX(-50%) scale(0.91);
+      transform-origin: top center;
+    }
+    #weaponBar { gap: 4px; padding: 4px; }
+    .w-slot { width: 48px; height: 44px; }
+    .w-icon { width: 28px; height: 18px; }
+    #hudTopRight {
+      top: 8px;
+      right: max(38px, calc(env(safe-area-inset-right, 22px) + 18px));
+      gap: 5px;
+      align-items: flex-start;
+    }
+    #minimapCanvas { width: 84px; height: 56px; }
+    .minimap-hint { display: none; }
+    .hud-ctrl-col { gap: 4px; }
+    #pauseBtn, #fullscreenBtn {
+      width: 26px;
+      height: 26px;
+      font-size: 13px;
+      border-radius: 5px;
+      border-width: 1.5px;
+    }
+    #switchWeaponBtn {
+      right: max(36px, calc(env(safe-area-inset-right, 22px) + 16px));
+      bottom: 16px;
+      width: 62px;
+      height: 62px;
+    }
+    .overlay-screen { padding: 6px 10px; }
+    .panel {
+      max-height: 94vh;
+      max-height: 94dvh;
+      padding: 10px 14px;
+      gap: 6px;
+    }
+    .game-title { font-size: 20px; letter-spacing: 1px; }
+    .game-subtitle { font-size: 11px; margin-top: -3px; }
+    .tab-btn, .choice-btn, .scene-btn, .guide-tab-btn { padding: 6px 4px; font-size: 12px; }
+    .info-box, .setting-row, .scene-box { padding: 6px 8px; font-size: 11px; }
+    .scene-desc, .hint-bar { font-size: 10px; line-height: 1.3; }
+    .primary-btn { padding: 8px; font-size: 14px; }
+    .secondary-btn, .guide-open-btn { padding: 7px; font-size: 12px; }
+    .guide-pane { max-height: 52vh; max-height: 52dvh; }
+    .guide-card { padding: 6px 8px; font-size: 11px; }
+    #pauseScreen .panel, #endScreen .panel { max-width: 320px; gap: 7px; }
   }
 </style>
 </head>
@@ -714,7 +792,7 @@
       <div id="hpFill"></div>
       <div id="hpText">HP 100 / 100</div>
     </div>
-    <div id="statusText">殭屍剩餘：75 / 75</div>
+    <div id="statusText">喪屍剩餘：75 / 75</div>
   </div>
 
   <div id="weaponBarWrap">
@@ -758,7 +836,7 @@
         <button class="choice-btn" data-diff="hard" type="button">困難</button>
       </div>
       <div id="diffDesc" class="info-box">
-        殭屍 75 隻｜移速 100%｜怪種均衡｜武器 10・醫療包 4
+        喪屍 75 隻｜移速 100%｜怪種均衡｜武器 10・醫療包 4
       </div>
     </div>
 
@@ -780,10 +858,10 @@
         <button id="toggleInfWep" class="toggle-btn" type="button">關閉</button>
       </div>
       <div class="zombie-checks">
-        <label class="z-check-label"><input type="checkbox" class="z-type-cb" value="normal" checked /> 普通殭屍</label>
-        <label class="z-check-label"><input type="checkbox" class="z-type-cb" value="runner" checked /> 疾走殭屍</label>
-        <label class="z-check-label"><input type="checkbox" class="z-type-cb" value="tank" checked /> 巨型坦克</label>
-        <label class="z-check-label"><input type="checkbox" class="z-type-cb" value="exploder" checked /> 自爆殭屍</label>
+        <label class="z-check-label"><input type="checkbox" class="z-type-cb" value="normal" checked /> 普通喪屍</label>
+        <label class="z-check-label"><input type="checkbox" class="z-type-cb" value="runner" checked /> 疾走喪屍</label>
+        <label class="z-check-label"><input type="checkbox" class="z-type-cb" value="tank" checked /> 坦克喪屍</label>
+        <label class="z-check-label"><input type="checkbox" class="z-type-cb" value="exploder" checked /> 自爆喪屍</label>
       </div>
     </div>
 
@@ -930,7 +1008,7 @@
     { id: 'pistol',  key: '1', name: '手槍',       shortName: '手槍', type: 'bullet',  dmg: 20,  cd: 0.28, max: 36,  auto: false, speed: 680, range: 520, spread: 0.03, color: '#ffe066', ammoLabel: '彈藥 36', modeLabel: '單點', desc: '中遠距均衡單發，開局自帶 24 發。' },
     { id: 'shotgun', key: '2', name: '散彈槍',     shortName: '散彈', type: 'shotgun', dmg: 14,  cd: 0.75, max: 24,  auto: false, speed: 620, range: 290, pellets: 5, spread: 0.56, knock: 220, color: '#ff922b', ammoLabel: '彈藥 24', modeLabel: '單點', desc: '5 顆彈丸 32° 扇形散射＋強擊退，開局自帶 12 發。' },
     { id: 'mg',      key: '3', name: '機關槍',     shortName: '機槍', type: 'bullet',  dmg: 10,  cd: 0.09, max: 100, auto: true,  speed: 720, range: 520, spread: 0.14, color: '#ffae42', ammoLabel: '彈藥 100', modeLabel: '按住連射', desc: '高射速火力壓制，輕微散射，清屍潮主力。' },
-    { id: 'sniper',  key: '4', name: '狙擊槍',     shortName: '狙擊', type: 'rail',    dmg: 95,  cd: 1.10, max: 10,  auto: false, range: 920, pierce: 99, color: '#7df9ff', ammoLabel: '彈藥 10', modeLabel: '長按開鏡', desc: '極遠射程直線無限貫穿，長按縮圖 0.55x 瞄準鬆手射擊。' },
+    { id: 'sniper',  key: '4', name: '狙擊槍',     shortName: '狙擊', type: 'rail',    dmg: 95,  cd: 1.10, max: 10,  auto: false, range: 920, pierce: 99, color: '#7df9ff', ammoLabel: '彈藥 10', modeLabel: '長按0.5秒開鏡', desc: '極遠射程直線無限貫穿。點按直接射擊；長按 0.5 秒縮圖開鏡瞄準，鬆手擊發。' },
     { id: 'rpg',     key: '5', name: '火箭筒 RPG', shortName: 'RPG',  type: 'rocket',  dmg: 140, cd: 1.40, max: 5,   auto: false, speed: 440, range: 680, blastR: 115, selfDmg: 30, color: '#ff5252', ammoLabel: '火箭 5', modeLabel: '單點', desc: '大範圍爆炸＋震屏清場（近距離引爆自傷 30）。' },
     { id: 'flame',   key: '6', name: '火焰發射器', shortName: '火槍', type: 'flame',   dmg: 4,   cd: 0.10, max: 100, auto: true,  speed: 310, range: 220, burnDps: 10, burnDur: 3.0, color: '#ff7b00', ammoLabel: '燃料 100', modeLabel: '按住噴火', desc: '近中距扇形噴火，附加 3 秒燃燒（10 傷/秒）。' }
   ];
@@ -938,16 +1016,16 @@
   const FIST_WEAPON = { id: 'fist', name: '空拳推擊', dmg: 8, cd: 0.50, range: 58, knock: 340 };
 
   const ZOMBIE_TYPES = {
-    normal:   { name: '普通殭屍', hp: 40,  speed: 64,  dmg: 10, r: 15, color: '#6ea352', shirt: '#475569', kbRes: 1.0,  desc: '數量最多，中慢移速負責圍堵走位。' },
-    runner:   { name: '疾走殭屍', hp: 25,  speed: 122, dmg: 8,  r: 13, color: '#8ecae6', shirt: '#991b1b', kbRes: 1.2,  desc: '血薄但衝刺極快，需用散彈或機槍攔截。' },
-    tank:     { name: '巨型坦克', hp: 180, speed: 48,  dmg: 25, r: 23, color: '#71717a', shirt: '#18181b', kbRes: 0.25, desc: '超高血量與傷害且抗擊退，適合狙擊或 RPG。' },
-    exploder: { name: '自爆殭屍', hp: 35,  speed: 84,  dmg: 12, r: 16, color: '#f97316', shirt: '#7f1d1d', kbRes: 0.9,  desc: '血量歸零後 0.35 秒必定自爆（110px 範圍 35 傷並連鎖引爆）。' }
+    normal:   { name: '普通喪屍', hp: 40,  speed: 64,  dmg: 10, r: 15, color: '#6ea352', shirt: '#475569', kbRes: 1.0,  desc: '數量最多，中慢移速負責圍堵走位。' },
+    runner:   { name: '疾走喪屍', hp: 25,  speed: 122, dmg: 8,  r: 13, color: '#8ecae6', shirt: '#991b1b', kbRes: 1.2,  desc: '血薄但衝刺極快，需用散彈或機槍攔截。' },
+    tank:     { name: '坦克喪屍', hp: 180, speed: 48,  dmg: 25, r: 23, color: '#71717a', shirt: '#18181b', kbRes: 0.25, desc: '超高血量與傷害且抗擊退，適合狙擊或 RPG。' },
+    exploder: { name: '自爆喪屍', hp: 35,  speed: 84,  dmg: 12, r: 16, color: '#f97316', shirt: '#7f1d1d', kbRes: 0.9,  desc: '血量歸零後 0.35 秒必定自爆（110px 範圍 35 傷並連鎖引爆）。' }
   };
 
   const DIFFICULTIES = {
-    easy:   { label: '簡單', count: 50,  spdMul: 0.85, weights: { normal: 72, runner: 14, tank: 6,  exploder: 8  }, weapons: 12, medkits: 6, desc: '殭屍 50 隻｜移速 85%｜普通怪為主｜武器 12・醫療包 6' },
-    normal: { label: '普通', count: 75,  spdMul: 1.00, weights: { normal: 54, runner: 20, tank: 12, exploder: 14 }, weapons: 10, medkits: 4, desc: '殭屍 75 隻｜移速 100%｜怪種均衡｜武器 10・醫療包 4' },
-    hard:   { label: '困難', count: 100, spdMul: 1.15, weights: { normal: 36, runner: 28, tank: 16, exploder: 20 }, weapons: 8,  medkits: 3, desc: '殭屍 100 隻｜移速 115%｜特殊怪比例高｜武器 8・醫療包 3' }
+    easy:   { label: '簡單', count: 50,  spdMul: 0.85, weights: { normal: 72, runner: 14, tank: 6,  exploder: 8  }, weapons: 12, medkits: 6, desc: '喪屍 50 隻｜移速 85%｜普通怪為主｜武器 12・醫療包 6' },
+    normal: { label: '普通', count: 75,  spdMul: 1.00, weights: { normal: 54, runner: 20, tank: 12, exploder: 14 }, weapons: 10, medkits: 4, desc: '喪屍 75 隻｜移速 100%｜怪種均衡｜武器 10・醫療包 4' },
+    hard:   { label: '困難', count: 100, spdMul: 1.15, weights: { normal: 36, runner: 28, tank: 16, exploder: 20 }, weapons: 8,  medkits: 3, desc: '喪屍 100 隻｜移速 115%｜特殊怪比例高｜武器 8・醫療包 3' }
   };
 
   const SFX = {
@@ -998,7 +1076,6 @@
         const now = this.ctx.currentTime;
         const scale = Math.max(0.85, Math.min(1.25, (radius || 115) / 115));
 
-        // 1. 重低音衝擊（sine 低頻下潛）
         const subOsc = this.ctx.createOscillator();
         const subGain = this.ctx.createGain();
         subOsc.type = 'sine';
@@ -1011,7 +1088,6 @@
         subOsc.start(now);
         subOsc.stop(now + 0.44 * scale);
 
-        // 2. 中頻爆裂鋸齒波
         const midOsc = this.ctx.createOscillator();
         const midGain = this.ctx.createGain();
         midOsc.type = 'sawtooth';
@@ -1024,7 +1100,6 @@
         midOsc.start(now);
         midOsc.stop(now + 0.30 * scale);
 
-        // 3. 氣浪白噪音（AudioBuffer 搭配低通掃頻）
         const dur = 0.45 * scale;
         const sampleCount = Math.floor(this.ctx.sampleRate * dur);
         const buf = this.ctx.createBuffer(1, sampleCount, this.ctx.sampleRate);
@@ -1435,6 +1510,12 @@
     aimScreenX: 0,
     aimScreenY: 0,
     sniperScoping: false,
+    sniperHolding: false,
+    sniperHoldTimer: 0,
+
+    getBaseZoom() {
+      return (this.width < 680 || this.height < 520) ? 0.72 : 1.0;
+    },
 
     updateJoystickLayout() {
       const mobile = this.width < 680;
@@ -1475,9 +1556,11 @@
       this.wave = 1;
       this.waveBuffer = 0;
       this.calmTimer = this.mode === 'clear' ? 2.5 : 0;
-      this.camZoom = 1;
-      this.targetZoom = 1;
+      this.camZoom = this.getBaseZoom();
+      this.targetZoom = this.getBaseZoom();
       this.sniperScoping = false;
+      this.sniperHolding = false;
+      this.sniperHoldTimer = 0;
       this.attackHolding = false;
       this.attackPointerId = null;
       this.joystick.active = false;
@@ -1509,7 +1592,8 @@
         aimAngle: 0,
         walkPhase: 0,
         dir: 'down',
-        slowTimer: 0
+        slowTimer: 0,
+        stunTimer: 0
       };
 
       this.obstacles = [];
@@ -1653,6 +1737,7 @@
     spawnPickupsBatch(weaponCount, medkitCount, includeStarterAdv) {
       const cx = WORLD_W / 2, cy = WORLD_H / 2;
       const list = [];
+      const guaranteedIds = new Set();
 
       if (includeStarterAdv && weaponCount > 0) {
         const advId = Math.random() < 0.5 ? 'mg' : 'shotgun';
@@ -1663,20 +1748,27 @@
           const y = cy + Math.sin(ang) * dist;
           if (!this.isBlocked(x, y, 24)) {
             this.pickups.push({ kind: 'weapon', weaponId: advId, x, y, r: 18, bob: Math.random() * 6 });
+            guaranteedIds.add(advId);
             weaponCount--;
             break;
           }
         }
       }
 
-      if (weaponCount > 0) {
-        const allIds = WEAPONS.map(w => w.id);
-        for (let i = allIds.length - 1; i > 0; i--) {
+      if (includeStarterAdv || weaponCount > 0) {
+        const remainingUnique = WEAPONS.map(w => w.id).filter(id => !guaranteedIds.has(id));
+        for (let i = remainingUnique.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
-          const tmp = allIds[i]; allIds[i] = allIds[j]; allIds[j] = tmp;
+          const tmp = remainingUnique[i]; remainingUnique[i] = remainingUnique[j]; remainingUnique[j] = tmp;
         }
-        for (const wid of allIds) {
-          if (list.length < weaponCount) list.push(wid);
+        if (includeStarterAdv) {
+          for (const wid of remainingUnique) {
+            list.push(wid);
+          }
+        } else {
+          for (const wid of remainingUnique) {
+            if (list.length < weaponCount) list.push(wid);
+          }
         }
         while (list.length < weaponCount) {
           list.push(WEAPONS[Math.floor(Math.random() * WEAPONS.length)].id);
@@ -1835,7 +1927,7 @@
     showBanner(text) {
       ui.bannerMsg.textContent = text;
       ui.bannerMsg.style.display = 'block';
-      this.bannerTimer = 2.2;
+      this.bannerTimer = 2.4;
     },
 
     addFloatText(x, y, text, color) {
@@ -1865,6 +1957,8 @@
       if (this.player.infWep || this.player.ammo[w.id] > 0) {
         this.player.curIdx = idx;
         this.sniperScoping = false;
+        this.sniperHolding = false;
+        this.sniperHoldTimer = 0;
         this.updateHUD();
       }
     },
@@ -1877,6 +1971,8 @@
         if (this.player.infWep || this.player.ammo[w.id] > 0) {
           this.player.curIdx = idx;
           this.sniperScoping = false;
+          this.sniperHolding = false;
+          this.sniperHoldTimer = 0;
           this.updateHUD();
           return;
         }
@@ -1996,6 +2092,8 @@
 
       if (!p.infWep && p.ammo[w.id] <= 0) {
         this.sniperScoping = false;
+        this.sniperHolding = false;
+        this.sniperHoldTimer = 0;
         this.cycleWeapon(1);
       }
       this.updateHUD();
@@ -2068,23 +2166,10 @@
       this.alertZombiesInRadius(x, y, 700);
       this.spawnCrater(x, y, radius);
 
-      // (a) 白熱核心閃光
-      this.particles.push({
-        kind: 'flash', x, y, r: radius * 0.55,
-        life: 0.14, maxLife: 0.14
-      });
+      this.particles.push({ kind: 'flash', x, y, r: radius * 0.55, life: 0.14, maxLife: 0.14 });
+      this.particles.push({ kind: 'ring', x, y, r: radius, color: '#fb923c', lineWidth: 5, delay: 0, life: 0.26, maxLife: 0.26 });
+      this.particles.push({ kind: 'ring', x, y, r: radius * 0.82, color: '#dc2626', lineWidth: 3.5, delay: 0.06, life: 0.28, maxLife: 0.28 });
 
-      // (b) 分段式雙層衝擊波光環
-      this.particles.push({
-        kind: 'ring', x, y, r: radius, color: '#fb923c', lineWidth: 5,
-        delay: 0, life: 0.26, maxLife: 0.26
-      });
-      this.particles.push({
-        kind: 'ring', x, y, r: radius * 0.82, color: '#dc2626', lineWidth: 3.5,
-        delay: 0.06, life: 0.28, maxLife: 0.28
-      });
-
-      // (c) 多顆像素火球群（白熱 -> 亮黃 -> 亮橘 -> 深紅）
       const fbCount = 12 + Math.floor(Math.random() * 7);
       for (let i = 0; i < fbCount; i++) {
         const a = Math.random() * Math.PI * 2;
@@ -2093,13 +2178,11 @@
         this.particles.push({
           kind: 'fireball', x, y,
           vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
-          size: 8 + Math.random() * 10,
-          drag: 0.86,
+          size: 8 + Math.random() * 10, drag: 0.86,
           life: maxL, maxLife: maxL
         });
       }
 
-      // (d) 高速飛濺的亮黃火星與深灰暗色碎屑
       for (let i = 0; i < 16; i++) {
         const a = Math.random() * Math.PI * 2;
         const spd = (0.6 + Math.random() * 0.9) * radius * 3.1;
@@ -2109,24 +2192,19 @@
           vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
           color: i < 10 ? '#fef08a' : (i % 2 === 0 ? '#334155' : '#1e293b'),
           size: i < 10 ? (2.5 + Math.random() * 2.5) : (4 + Math.random() * 3),
-          drag: 0.90,
-          life: maxL, maxLife: maxL
+          drag: 0.90, life: maxL, maxLife: maxL
         });
       }
 
-      // (e) 向上升騰並逐漸擴散淡出的深色濃煙粒子
       for (let i = 0; i < 10; i++) {
         const a = Math.random() * Math.PI * 2;
         const dist = Math.random() * radius * 0.35;
         const maxL = 0.7 + Math.random() * 0.5;
         this.particles.push({
           kind: 'smoke',
-          x: x + Math.cos(a) * dist,
-          y: y + Math.sin(a) * dist,
-          vx: (Math.random() - 0.5) * 32,
-          vy: -24 - Math.random() * 34,
-          size: 10 + Math.random() * 10,
-          life: maxL, maxLife: maxL
+          x: x + Math.cos(a) * dist, y: y + Math.sin(a) * dist,
+          vx: (Math.random() - 0.5) * 32, vy: -24 - Math.random() * 34,
+          size: 10 + Math.random() * 10, life: maxL, maxLife: maxL
         });
       }
 
@@ -2229,7 +2307,6 @@
         if (this.bannerTimer <= 0) ui.bannerMsg.style.display = 'none';
       }
 
-      // 修復 1：霓虹暴雨街動態下雨粒子更新與邊界循環
       if (this.sceneKey === 'neon') {
         const rw = Math.max(this.width, 1);
         const rh = Math.max(this.height, 1);
@@ -2247,6 +2324,7 @@
       if (p.cd > 0) p.cd -= dt;
       if (p.invuln > 0) p.invuln -= dt;
       if (p.slowTimer > 0) p.slowTimer -= dt;
+      if (p.stunTimer > 0) p.stunTimer -= dt;
 
       let mx = 0, my = 0;
       if (this.keys['KeyW'] || this.keys['ArrowUp']) my -= 1;
@@ -2258,7 +2336,7 @@
         my += this.joystick.dy;
       }
       const mLen = Math.hypot(mx, my);
-      if (mLen > 0.05) {
+      if (p.stunTimer <= 0 && mLen > 0.05) {
         const spd = 215 * (p.slowTimer > 0 ? 0.58 : 1);
         const nx = (mx / Math.max(1, mLen)) * spd * dt;
         const ny = (my / Math.max(1, mLen)) * spd * dt;
@@ -2268,14 +2346,26 @@
         else p.dir = my > 0 ? 'down' : 'up';
       }
 
-      this.targetZoom = this.sniperScoping ? 0.55 : 1.0;
+      const activeW = this.getActiveWeapon();
+      if (this.sniperHolding && this.attackHolding && activeW.id === 'sniper') {
+        this.sniperHoldTimer += dt;
+        if (this.sniperHoldTimer >= 0.5) {
+          this.sniperScoping = true;
+        }
+      } else if (activeW.id !== 'sniper') {
+        this.sniperHolding = false;
+        this.sniperScoping = false;
+        this.sniperHoldTimer = 0;
+      }
+
+      const baseZoom = this.getBaseZoom();
+      this.targetZoom = this.sniperScoping ? Math.min(0.45, baseZoom * 0.62) : baseZoom;
       this.camZoom += (this.targetZoom - this.camZoom) * Math.min(1, dt * 10);
       this.camX = p.x;
       this.camY = p.y;
 
-      if (this.attackHolding) {
-        const activeW = this.getActiveWeapon();
-        if (activeW.auto) this.triggerAttack();
+      if (this.attackHolding && activeW.auto) {
+        this.triggerAttack();
       }
 
       for (let i = this.pickups.length - 1; i >= 0; i--) {
@@ -2310,6 +2400,10 @@
         };
         if (inPuddle(p.x, p.y)) {
           p.slowTimer = Math.max(p.slowTimer, 0.25);
+          if (pud.elecTime > 0) {
+            p.stunTimer = Math.max(p.stunTimer, 0.25);
+            if (p.invuln <= 0) this.damagePlayer(6);
+          }
         }
         const zSnap = this.zombies.slice();
         for (const z of zSnap) {
@@ -2333,6 +2427,10 @@
         if (hz.time <= 0) { this.hazards.splice(i, 1); continue; }
         const doTick = hz.tick <= 0;
         if (doTick) hz.tick = 0.35;
+        if (Math.hypot(p.x - hz.x, p.y - hz.y) <= hz.r + p.r) {
+          p.slowTimer = Math.max(p.slowTimer, 0.4);
+          if (doTick && p.invuln <= 0) this.damagePlayer(7);
+        }
         const zSnap = this.zombies.slice();
         for (const z of zSnap) {
           if (Math.hypot(z.x - hz.x, z.y - hz.y) <= hz.r + z.r) {
@@ -2459,7 +2557,6 @@
         if (this.craters[i].life <= 0) this.craters.splice(i, 1);
       }
 
-      // 修復 3：保留單一完整的粒子更新迴圈，避免生命週期與位移加倍
       for (let i = this.particles.length - 1; i >= 0; i--) {
         const pt = this.particles[i];
         if (pt.delay && pt.delay > 0) {
@@ -2482,7 +2579,6 @@
         }
       }
 
-      // 修復 2：清場完成勝利結算與無盡模式波次推進
       if (this.zombies.length === 0 && this.state === 'playing') {
         if (this.mode === 'clear') {
           this.endGame(true);
@@ -2518,7 +2614,7 @@
       }
 
       if (this.mode === 'clear') {
-        ui.statusText.textContent = '殭屍剩餘：' + this.zombies.length + ' / ' + this.totalToClear;
+        ui.statusText.textContent = '喪屍剩餘：' + this.zombies.length + ' / ' + this.totalToClear;
       } else {
         ui.statusText.textContent = '第 ' + this.wave + ' 波｜剩餘 ' + this.zombies.length + ' 隻';
       }
@@ -2565,6 +2661,8 @@
       this.state = 'map';
       this.attackHolding = false;
       this.sniperScoping = false;
+      this.sniperHolding = false;
+      this.sniperHoldTimer = 0;
       FullMapView.reset();
       ui.mapScreen.classList.remove('hidden');
       Renderer.drawFullMap();
@@ -2581,6 +2679,8 @@
         this.state = 'paused';
         this.attackHolding = false;
         this.sniperScoping = false;
+        this.sniperHolding = false;
+        this.sniperHoldTimer = 0;
         ui.pauseScreen.classList.remove('hidden');
       } else if (this.state === 'paused') {
         this.state = 'playing';
@@ -2638,8 +2738,8 @@
         ctx.stroke();
       }
 
-      if (Game.camZoom < 0.92) {
-        const alpha = Math.min(0.65, (1 - Game.camZoom) * 1.4);
+      if (Game.camZoom < Game.getBaseZoom() - 0.08) {
+        const alpha = Math.min(0.65, (Game.getBaseZoom() - Game.camZoom) * 1.4);
         const grad = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.28, w / 2, h / 2, Math.max(w, h) * 0.65);
         grad.addColorStop(0, 'rgba(0,0,0,0)');
         grad.addColorStop(1, 'rgba(0,0,0,' + alpha.toFixed(2) + ')');
@@ -2937,6 +3037,15 @@
       ctx.rotate(p.aimAngle);
       const icon = WeaponIcons[activeW.id];
       if (icon) ctx.drawImage(icon, 2, -9, 26, 17);
+      if (p.stunTimer > 0) {
+        ctx.rotate(-p.aimAngle);
+        ctx.strokeStyle = '#67e8f9';
+        ctx.lineWidth = 2;
+        ctx.shadowColor = '#22d3ee';
+        ctx.shadowBlur = 8;
+        ctx.strokeRect(-10, -20, 20, 32);
+        ctx.shadowBlur = 0;
+      }
       ctx.restore();
     },
 
@@ -3261,7 +3370,9 @@
     updateAimFromScreen(e.clientX, e.clientY);
     const activeW = Game.getActiveWeapon();
     if (activeW.id === 'sniper') {
-      Game.sniperScoping = true;
+      Game.sniperHolding = true;
+      Game.sniperHoldTimer = 0;
+      Game.sniperScoping = false;
     } else {
       Game.triggerAttack();
     }
@@ -3291,9 +3402,13 @@
       j.dx = 0; j.dy = 0;
     }
     if (e.pointerId === Game.attackPointerId) {
-      if (Game.sniperScoping && Game.state === 'playing') {
+      if (Game.sniperHolding || Game.sniperScoping) {
+        Game.sniperHolding = false;
         Game.sniperScoping = false;
-        Game.triggerAttack();
+        Game.sniperHoldTimer = 0;
+        if (Game.state === 'playing') {
+          Game.triggerAttack();
+        }
       }
       Game.attackHolding = false;
       Game.attackPointerId = null;
